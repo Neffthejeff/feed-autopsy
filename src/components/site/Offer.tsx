@@ -20,7 +20,7 @@ export function Offer({ again, total }: { again?: () => void; total?: number }) 
             <img aria-hidden alt="" src={asset('img/sky-card.jpg')} width={640} height={800} loading="lazy" className="absolute inset-0 size-full object-cover" />
             <img src={asset('img/neff.webp')} alt="Neff, drawn as a cartoon, pointing a camera at you." width={900} height={991} loading="lazy" className="absolute inset-0 size-full origin-[30%_55%] scale-[1.3] object-cover object-[50%_30%]" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-3 font-mono text-xs font-medium"><span className="font-sig text-lg leading-none">neff.</span><span>Video, carousels, posts</span></div>
+          <div className="mt-3 flex items-baseline justify-between gap-3 font-mono text-xs font-medium"><span className="font-sig text-lg leading-none">neff.</span><span>Content production</span></div>
         </div>
       </div>
     </section>
