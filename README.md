@@ -19,7 +19,7 @@ Most founder feeds say what shipped and nothing about who built it. Feed Autopsy
 - React 19, TypeScript, Vite 8, Tailwind CSS 4
 - shadcn/ui components on Base UI, lucide icons, Recharts for one chart
 - No backend, no database, no login, no AI calls. The scoring is a rule-based engine in [`src/lib/score.ts`](src/lib/score.ts) that runs in the browser, so the same posts always get the same score.
-- Hosted on Vercel as a static site
+- Hosted on Vercel as a static site. Pushes to `main` publish automatically.
 
 ## Run it locally
 
