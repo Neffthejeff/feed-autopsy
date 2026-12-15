@@ -122,7 +122,8 @@
 
 @layer base {
   * { @apply border-border; }
-  html { -webkit-text-size-adjust: 100%; background: var(--bg); scroll-padding-top: 5rem; }
+  /* Pinch and double-tap zoom are off on touch screens, asked for by Neff. Keyboard and browser-menu zoom on a computer still work. */
+  html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; background: var(--bg); scroll-padding-top: 5rem; }
   body { @apply bg-bg text-fg font-sans antialiased; font-size: 1.0625rem; line-height: 1.5; overflow-x: clip; }
   h1, h2 { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.05em; line-height: 1; text-wrap: balance; }
   h1 { letter-spacing: -0.055em; }

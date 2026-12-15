@@ -83,7 +83,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
               onPaste={onPaste}
               onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') run(value) }}
               placeholder={'The words of your first post\n\nThe words of your second post\n\nOr an X link: https://x.com/you/status/123...'}
-              className="border-field placeholder:text-fg-muted hover:border-fg focus-visible:border-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-fg mt-4 min-h-40 rounded-[var(--radius-ctl)] bg-bg p-4 font-mono text-[0.9375rem] leading-[1.5] shadow-none focus-visible:ring-0 md:text-[0.9375rem]"
+              className="border-field placeholder:text-fg-muted hover:border-fg focus-visible:border-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-fg mt-4 min-h-40 rounded-[var(--radius-ctl)] bg-bg p-4 font-mono text-base leading-[1.5] shadow-none focus-visible:ring-0 md:text-[0.9375rem]"
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => run(value)} disabled={busy} className="btn btn-solid w-full min-w-[13.5rem] sm:w-auto">{busy ? 'Reading your posts…' : 'Score my posts'}</button>
