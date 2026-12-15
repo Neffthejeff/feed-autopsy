@@ -152,7 +152,7 @@
   .scene-text { text-shadow: 0 1px 20px var(--scene-shadow); }
   /* Platform mark in the hero headline: one square slot, the marks stacked in it. */
   .feed-icon { position: relative; display: inline-block; width: 0.8em; height: 0.8em; margin: 0 0.04em; vertical-align: -0.06em; }
-  .feed-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: drop-shadow(0 0 0.12em var(--scene-glow)) drop-shadow(0 0 0.5em var(--scene-glow)); }
+  .feed-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .feed-icon svg[data-state="in"] { opacity: 1; }
   .scene-glow { text-shadow: 0 0 0.12em var(--scene-glow), 0 0 0.5em var(--scene-glow), 0 0 1.1em var(--scene-glow); }
   .btn-light { background: var(--bg); border-color: var(--bg); color: var(--ink); }
