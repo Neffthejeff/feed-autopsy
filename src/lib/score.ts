@@ -9,7 +9,7 @@
 
   var CHANGELOG = [
     ['version number', /\bv\d+(?:\.\d+)*\b|\b\d+\.\d+\.\d+\b|\bversion\s+\d/i],
-    ['"shipped"', /\b(?:we|just|we've|we just)?\s*shipped\b|\bshipping\s+(?:today|now|soon)\b/i],
+    ['"shipped"', /\b(?:we|just|we've|we just)?\s*shipped\b(?!\s+(?:more|less|faster|slower|nothing|anything|late|early|too|so|as|on time)\b)|\bshipping\s+(?:today|now|soon)\b/i],
     ['"now live"', /\b(?:now|is|are|going)\s+live\b/i],
     ['"excited to announce"', /\b(?:excited|thrilled|proud|happy|delighted|pleased|stoked)\s+to\s+(?:announce|share|introduce|reveal|launch|unveil|welcome)\b/i],
     ['"announcing"', /\b(?:announcing|introducing|big news|huge news)\b/i],
@@ -409,6 +409,13 @@
     var openShare = Object.keys(openers).length / n;
     sub.variety = clamp(40 * Math.min(1, cv / 0.6) + 35 * Math.min(1, (nFmt - 1) / 3) + 25 * clamp((openShare - 0.4) / 0.5, 0, 1), 0, 100);
     line.variety = nFmt + (nFmt === 1 ? ' format' : ' formats') + ' across ' + n + ' posts (' + Object.keys(formats).join(', ') + '); lengths run from ' + Math.min.apply(null, lens) + ' to ' + Math.max.apply(null, lens) + ' characters.';
+
+    // Long-form writers (LinkedIn, Facebook) post at one length by habit. Judge them on how differently their posts open, not on length or shape.
+    var nLong = formats['long-form'] || 0;
+    if (nLong / n > 0.5) {
+      var longMark = 45 + 40 * clamp((openShare - 0.4) / 0.5, 0, 1);
+      if (longMark > sub.variety) { sub.variety = longMark; line.variety = nLong + ' of ' + n + ' posts are long-form, so this was judged on how differently they open, not on length.'; }
+    }
 
     if (n < 3) { sub.variety = 60; line.variety = 'Needs 3 or more posts to judge, so this got a neutral mark.'; }
     sub.variety *= earned;
