@@ -22,6 +22,15 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
   const [err, setErr] = useState<Err | null>(null)
   const [busy, setBusy] = useState(false)
   const box = useRef<HTMLTextAreaElement>(null)
+  /* Each paste is one post. LinkedIn, Threads and Facebook posts often have blank lines inside them, so when a second post is
+     pasted at the end of the box, a --- line goes in between and the blank lines stay inside their own post. X links just get a new line. */
+  function onPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const el = e.currentTarget, add = e.clipboardData.getData('text').replace(/\r\n?/g, '\n').trim()
+    if (!add || !value.trim() || el.selectionStart < value.trimEnd().length) return
+    const isLinks = (t: string) => { const sp = splitInput(t); return sp.nLinks > 0 && sp.segs.every((x: any) => x.url) }
+    e.preventDefault()
+    setValue(value.trimEnd() + (isLinks(add) && isLinks(value) ? '\n' : '\n---\n') + add + '\n')
+  }
   const c = count(value)
   const state = c.posts === 0 ? 'Waiting for your posts.' : c.posts < 3 ? `Add ${3 - c.posts} more for a fair score.` : c.posts > 10 ? 'Only the first 10 get scored.' : 'Ready to score.'
 
@@ -40,14 +49,15 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
   }
   function run(text: string, handle = '') {
     const split = splitInput(text)
-    if (!split.nLinks) return finish(text, '', handle)
+    if (split.nOther && !split.segs.length) return fail(split.otherError)
+    if (!split.nLinks) return finish(split.clean, split.otherNote, handle)
     const first = split.segs.filter((s: any) => s.url)[0]
     handle = handle || first.url.split('/')[3]
     setBusy(true); setErr(null)
     resolveLinks(split).then((res: any) => {
       setBusy(false)
       if (res.error) return fail(res.error)
-      finish(res.text, res.note, handle)
+      finish(res.text, [split.otherNote, res.note].filter(Boolean).join(' '), handle)
     })
   }
   const turn = useRef(0)
@@ -60,18 +70,19 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
     <section id="scan" aria-labelledby="scan-h" className="bg-surface mx-2 mt-16 rounded-[var(--radius-panel)] py-14 md:mx-3 md:mt-24 md:py-24">
       <div className="mx-auto max-w-[80rem] px-3 md:px-12">
       <Opener id="scan-h" title={<>Paste 3 or more posts. <span className="block">Read the verdict.</span></>}>
-        Links or plain text both work.
+        Works for X, LinkedIn, Threads and Facebook. Paste the words, or just the links for X posts.
       </Opener>
       <Frame className="mt-10 rounded-[var(--radius-card)] bg-transparent p-0 md:mt-14">
         <FramePanel className="border-line bg-bg grid rounded-[var(--radius-card)] border p-0 shadow-none before:hidden md:grid-cols-[1fr_17rem]">
           <div className="p-5 md:p-7">
-            <Label htmlFor="posts" className="text-base font-medium">Paste 3 or more posts, or their links</Label>
-            <p id="posts-hint" className="text-fg-muted mt-1 text-sm">Up to 10. More posts give a fairer score. One link per line. Pasting text? Leave a blank line between posts.</p>
+            <Label htmlFor="posts" className="text-base font-medium">Paste 3 or more posts</Label>
+            <p id="posts-hint" className="text-fg-muted mt-1 text-sm">Up to 10. More posts give a fairer score. Paste one post at a time and a --- line goes between them for you. Typing them in? Leave a blank line between posts. X links work too, one per line.</p>
             <Textarea
               id="posts" ref={box} value={value} spellCheck={false} aria-describedby="posts-hint scan-state scan-private"
               onChange={(e) => setValue(e.target.value)}
+              onPaste={onPaste}
               onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') run(value) }}
-              placeholder={'https://x.com/you/status/123...\nhttps://x.com/you/status/456...\nhttps://x.com/you/status/789...'}
+              placeholder={'The words of your first post\n\nThe words of your second post\n\nOr an X link: https://x.com/you/status/123...'}
               className="border-field placeholder:text-fg-muted hover:border-fg focus-visible:border-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-fg mt-4 min-h-40 rounded-[var(--radius-ctl)] bg-bg p-4 font-mono text-[0.9375rem] leading-[1.5] shadow-none focus-visible:ring-0 md:text-[0.9375rem]"
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -93,7 +104,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
               ))}
             </dl>
             <p id="scan-state" aria-live="polite" className="mt-auto text-sm font-medium">{state}</p>
-            <p id="scan-private" className="text-fg-muted text-sm leading-[1.4]">If you paste links, your browser asks X for the text of those posts. Nothing else is sent.</p>
+            <p id="scan-private" className="text-fg-muted text-sm leading-[1.4]">If you paste X links, your browser asks X for the text of those posts. Nothing else is sent.</p>
           </div>
         </FramePanel>
       </Frame>

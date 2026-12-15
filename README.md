@@ -1,6 +1,6 @@
 # Feed Autopsy
 
-A free tool that scores a founder's X posts out of 100 and shows how much of a person comes through in them.
+A free tool that scores a founder's posts from X, LinkedIn, Threads or Facebook out of 100 and shows how much of a person comes through in them.
 
 **Live:** https://feed-autopsy.vercel.app
 
@@ -12,7 +12,7 @@ Most founder feeds say what shipped and nothing about who built it. Feed Autopsy
 - **Shows its working.** Every point traces to a named rule and to the words in your own posts.
 - **Gives a score card** you can save as an image or post. A marble statue gets carved in four stages as the score rises.
 - **Lets you fix one post** in a live editor that re-scores on every keystroke.
-- **Accepts links or plain text.** For links, the visitor's browser asks X's public embed service for the post text.
+- **Accepts plain text from any platform, or links for X.** For X links, the visitor's browser asks X's public embed service for the post text. Threads, LinkedIn and Facebook do not offer that without a login, so those posts are pasted as text.
 
 ## How it is built
 

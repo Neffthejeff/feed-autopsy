@@ -150,6 +150,10 @@
   .btn-brand { background: var(--accent); border-color: var(--accent); color: var(--bg); }
   .btn-brand:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .scene-text { text-shadow: 0 1px 20px var(--scene-shadow); }
+  /* Platform mark in the hero headline: one square slot, the marks stacked in it. */
+  .feed-icon { position: relative; display: inline-block; width: 0.8em; height: 0.8em; margin: 0 0.04em; vertical-align: -0.06em; }
+  .feed-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: drop-shadow(0 0 0.12em var(--scene-glow)) drop-shadow(0 0 0.5em var(--scene-glow)); }
+  .feed-icon svg[data-state="in"] { opacity: 1; }
   .scene-glow { text-shadow: 0 0 0.12em var(--scene-glow), 0 0 0.5em var(--scene-glow), 0 0 1.1em var(--scene-glow); }
   .btn-light { background: var(--bg); border-color: var(--bg); color: var(--ink); }
   .btn-light:hover { background: var(--surface); border-color: var(--surface); }
@@ -174,6 +178,9 @@
   html { scroll-behavior: smooth; }
   .rise { animation: rise 400ms ease both; }
   .rise-late { animation: rise 400ms 140ms ease both; }
+  .feed-icon svg { transform: translateY(70%); }
+  .feed-icon svg[data-state="in"] { transform: none; transition: opacity 400ms ease, transform 400ms ease; }
+  .feed-icon svg[data-state="out"] { transform: translateY(-70%); transition: opacity 400ms ease, transform 400ms ease; }
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
   [data-reveal] .chip { opacity: 0; transform: translateY(8px); transition: opacity 320ms ease, transform 320ms ease; transition-delay: calc(var(--i, 0) * 90ms + 200ms); }

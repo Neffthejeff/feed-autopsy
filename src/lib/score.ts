@@ -115,7 +115,7 @@
   function parsePosts(raw) {
     var text = (raw || '').replace(/\r\n?/g, '\n').trim();
     var res = { posts: [], note: '', error: null };
-    var empty = { title: 'The box is empty', body: 'Paste 3 or more of your X posts above, or just their links, one per line. Or press "See an example" to see how it works first.' };
+    var empty = { title: 'The box is empty', body: 'Paste 3 or more of your posts above. For X posts, the links work too, one per line. Or press "See an example" to see how it works first.' };
     if (!text) { res.error = empty; return res; }
     var dashed = /^\s*-{3,}\s*$/m.test(text);
     var parts = dashed ? text.split(/^\s*-{3,}\s*$/m) : text.split(/\n\s*\n+/);
@@ -148,18 +148,25 @@
   /* ---------- post links ---------- */
   var LINK_RE = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/status(?:es)?\/(\d+)(?:[\/?#]\S*)?$/i;
 
+  /* Threads, LinkedIn and Facebook do not hand out post text without a login, so their links are set aside and the visitor is told to paste the words. */
+  var OTHER_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:threads\.net|threads\.com|linkedin\.com|lnkd\.in|facebook\.com|fb\.com|fb\.watch)\/\S*$/i;
+  var OTHER_ERR = { title: 'Links only work for X posts', body: 'Threads, LinkedIn and Facebook do not share the words of a post from a link. Copy the words of each post and paste them here instead. It scores the same.' };
+
   function splitInput(raw) {
-    var segs = [], buf = [], nLinks = 0;
+    var segs = [], buf = [], nLinks = 0, nOther = 0, kept = [];
     function flush() { if (buf.join('').trim()) segs.push({ text: buf.join('\n') }); buf = []; }
     (raw || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
       var toks = line.trim().split(/\s+/).filter(Boolean);
+      if (toks.length && toks.every(function (t) { return OTHER_RE.test(t); })) { nOther += toks.length; return; }
+      kept.push(line);
       if (toks.length && toks.every(function (t) { return LINK_RE.test(t); })) {
         flush();
         toks.forEach(function (t) { var m = LINK_RE.exec(t); segs.push({ url: 'https://x.com/' + m[1] + '/status/' + m[2] }); nLinks++; });
       } else buf.push(line);
     });
     flush();
-    return { segs: segs, nLinks: nLinks };
+    return { segs: segs, nLinks: nLinks, nOther: nOther, clean: kept.join('\n'), otherError: OTHER_ERR,
+      otherNote: nOther ? nOther + (nOther === 1 ? ' link was' : ' links were') + ' from Threads, LinkedIn or Facebook and left out. Paste the words of those posts instead.' : '' };
   }
 
   function embedToText(html) {
@@ -238,7 +245,7 @@
       why: 'Almost none of the posts ask anything, joke about anything or leave room to answer. Replies are how a founder account grows, and people rarely reply to a statement that needs nothing from them.' },
     { id: 'clutter', name: 'Links, hashtags, emoji', weight: 5,
       problem: 'Links, hashtags and emoji are doing the talking',
-      why: 'Stacked hashtags, rocket emoji and a link in every post read as marketing. Say the thing in plain words and put the link in a reply. Only the post itself can be read here, so a link you already moved to a reply costs nothing.' }
+      why: 'Stacked hashtags, rocket emoji and a link in every post read as marketing. Say the thing in plain words and put the link in a reply or the first comment. Only the post itself can be read here, so a link you already moved there costs nothing.' }
   ];
 
   var FIX = {
@@ -249,7 +256,7 @@
     story: ['Put yourself in it', 'Try this: tell one thing that happened to you this month, and say "I".'],
     variety: ['Change the shape', 'Try this: follow a long post with a one-liner, then a question.'],
     talk: ['Ask for a reply', 'Try this: end one post in three with a question a peer can answer in a line.'],
-    clutter: ['Clear the clutter', 'Try this: drop the hashtags and put the link in a reply.']
+    clutter: ['Clear the clutter', 'Try this: drop the hashtags and put the link in a reply or the first comment.']
   };
 
   function analysePost(text, idx) {

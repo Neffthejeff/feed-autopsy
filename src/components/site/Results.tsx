@@ -145,6 +145,13 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
   if (r.n < 2 || best.composite < 55) best = null
   const here = /^https?:/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.host) ? ' ' + location.origin + location.pathname : ''
   const postHref = 'https://x.com/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free (by @neffthejeff):' + here)
+  /* Other platforms: Threads takes the words, LinkedIn and Facebook only take the page address. */
+  const page = here.trim() || 'https://feed-autopsy.vercel.app/'
+  const others: [string, string][] = [
+    ['Threads', 'https://www.threads.net/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free: ' + page)],
+    ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(page)],
+    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(page)],
+  ]
   const wrap = 'mx-auto max-w-[80rem] px-5 md:px-12'
 
   return (
@@ -162,7 +169,14 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
               <a href={postHref} target="_blank" rel="noopener" className="btn btn-solid">Post my score on X</a>
               <button type="button" disabled={saving === 'Saving…'} className="btn min-w-[11rem]" onClick={() => { setSaving('Saving…'); saveCard(r, () => { setSaving('Saved'); setTimeout(() => setSaving('Save the card'), 1600) }) }}>{saving}</button>
             </div>
-            <p className="text-fg-muted mt-8 max-w-[44ch] text-[0.9375rem]">
+            <p className="text-fg-muted mt-4 text-[0.9375rem]">
+              Or share it on{' '}
+              {others.map(([name, href], n) => (
+                <span key={name}>{n === 0 ? '' : n === others.length - 1 ? ' or ' : ', '}<a href={href} target="_blank" rel="noopener" className="text-fg hover:text-accent inline-block py-3 font-medium underline underline-offset-4">{name}</a></span>
+              ))}
+              . Save the card first to attach it.
+            </p>
+            <p className="text-fg-muted mt-4 max-w-[44ch] text-[0.9375rem]">
               Rather have it done for you? Neff makes videos, carousels and posts for founders, starting with a free trial plan.{' '}
               <a href={mailHref(r.total)} className="text-fg hover:text-accent font-medium underline underline-offset-4">Email him your score</a>
             </p>

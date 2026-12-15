@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { asset } from '@/lib/site'
 import { Header } from './Header'
 import { Mockup } from './Mockup'
+import { FeedIcon } from './FeedIcon'
 
 /* Layout source: Tailark "veil" hero-section/one (menu and centred headline over a full-bleed scene).
    The artwork fills the hero at every width and is never enlarged past its own size on a normal screen.
@@ -51,10 +52,10 @@ export function Hero({ onExample }: { onExample: () => void }) {
       <Header dark />
       <div className="relative px-5 pt-12 text-center md:pt-20">
         <h1 id="hero-h" className="scene-glow text-white text-[clamp(2.75rem,5.6vw,5.5rem)]">
-          Your X feed <span className="block">is broken.</span>
+          Your <FeedIcon /> feed <span className="block">is broken.</span>
         </h1>
         <p className="scene-text mx-auto mt-5 max-w-[33rem] text-lg leading-[1.4] font-medium xl:text-xl">
-          Paste three or more of your X posts. Get a score out of 100, the words that cost you points, and a place to fix your weakest post.
+          Paste three or more of your posts from X, LinkedIn, Threads or Facebook. Get a score out of 100, the words that cost you points, and a place to fix your weakest post.
         </p>
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a href="#scan" className="btn btn-light w-4/5 sm:w-auto">Score my posts</a>
