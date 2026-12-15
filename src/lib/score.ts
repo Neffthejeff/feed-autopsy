@@ -152,12 +152,30 @@
   var OTHER_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:threads\.net|threads\.com|linkedin\.com|lnkd\.in|facebook\.com|fb\.com|fb\.watch)\/\S*$/i;
   var OTHER_ERR = { title: 'Links only work for X posts', body: 'Threads, LinkedIn and Facebook do not share the words of a post from a link. Copy the words of each post and paste them here instead. It scores the same.' };
 
+  /* A line that is only a link, from anywhere else, is not a post we can read. It is left out and the visitor is told which platform it was. */
+  var URL_ONLY_RE = /^(?:https?:\/\/|www\.)\S+$/i;
+  var X_HOST_RE = /^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com(?:[\/?#]|$)/i;
+  var SITES = [['Instagram', /instagram\.com$|instagr\.am$/], ['TikTok', /tiktok\.com$/], ['YouTube', /youtube\.com$|youtu\.be$/], ['Reddit', /reddit\.com$|redd\.it$/], ['Bluesky', /bsky\.app$/], ['Mastodon', /mastodon\./], ['Substack', /substack\.com$/], ['Medium', /medium\.com$/], ['Telegram', /^t\.me$|telegram\./], ['WhatsApp', /whatsapp\.com$|^wa\.me$/], ['Discord', /discord\./], ['Pinterest', /pinterest\./], ['Snapchat', /snapchat\.com$/], ['Tumblr', /tumblr\.com$/], ['Farcaster', /warpcast\.com$|farcaster\./]];
+  function siteName(u) {
+    var h = u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[\/?#]/)[0].toLowerCase();
+    for (var i = 0; i < SITES.length; i++) if (SITES[i][1].test(h)) return SITES[i][0];
+    return h;
+  }
+  function listNames(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
   function splitInput(raw) {
-    var segs = [], buf = [], nLinks = 0, nOther = 0, kept = [];
+    var segs = [], buf = [], nLinks = 0, nOther = 0, kept = [], blocked = [], nBlocked = 0, nBadX = 0;
     function flush() { if (buf.join('').trim()) segs.push({ text: buf.join('\n') }); buf = []; }
     (raw || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
       var toks = line.trim().split(/\s+/).filter(Boolean);
       if (toks.length && toks.every(function (t) { return OTHER_RE.test(t); })) { nOther += toks.length; return; }
+      if (toks.length && toks.every(function (t) { return URL_ONLY_RE.test(t) && !LINK_RE.test(t); })) {
+        toks.forEach(function (t) {
+          if (X_HOST_RE.test(t)) { nBadX++; return; }
+          nBlocked++; var nm = siteName(t); if (blocked.indexOf(nm) < 0) blocked.push(nm);
+        });
+        return;
+      }
       kept.push(line);
       if (toks.length && toks.every(function (t) { return LINK_RE.test(t); })) {
         flush();
@@ -165,8 +183,20 @@
       } else buf.push(line);
     });
     flush();
-    return { segs: segs, nLinks: nLinks, nOther: nOther, clean: kept.join('\n'), otherError: OTHER_ERR,
-      otherNote: nOther ? nOther + (nOther === 1 ? ' link was' : ' links were') + ' from Threads, LinkedIn or Facebook and left out. Paste the words of those posts instead.' : '' };
+    var notices = [], notes = [];
+    if (nBlocked) {
+      notices.push({ kind: 'blocked', title: listNames(blocked) + (blocked.length === 1 ? ' is' : ' are') + ' not supported', body: 'Feed Autopsy only reads posts from X, LinkedIn, Threads and Facebook. ' + (nBlocked === 1 ? 'That link was' : 'Those links were') + ' left out.' });
+      notes.push(nBlocked + (nBlocked === 1 ? ' link was' : ' links were') + ' from a platform that is not supported (' + listNames(blocked) + ') and left out.');
+    }
+    if (nOther) {
+      notices.push({ kind: 'paste', title: OTHER_ERR.title, body: OTHER_ERR.body });
+      notes.push(nOther + (nOther === 1 ? ' link was' : ' links were') + ' from Threads, LinkedIn or Facebook and left out. Paste the words of those posts instead.');
+    }
+    if (nBadX) {
+      notices.push({ kind: 'paste', title: nBadX === 1 ? 'That X link is not a post' : 'Those X links are not posts', body: 'Open the post itself and copy its link. It looks like x.com/name/status/123.' });
+      notes.push(nBadX + (nBadX === 1 ? ' X link was' : ' X links were') + ' not a link to a post and left out.');
+    }
+    return { segs: segs, nLinks: nLinks, nOther: nOther, clean: kept.join('\n'), notices: notices, otherNote: notes.join(' ') };
   }
 
   function embedToText(html) {

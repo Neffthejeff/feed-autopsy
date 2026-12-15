@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
+import { Ban, Link2Off } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Frame, FramePanel } from '@/components/ui/frame'
@@ -32,6 +33,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
     setValue(value.trimEnd() + (isLinks(add) && isLinks(value) ? '\n' : '\n---\n') + add + '\n')
   }
   const c = count(value)
+  const notices: { kind: string; title: string; body: string }[] = splitInput(value).notices
   const state = c.posts === 0 ? 'Waiting for your posts.' : c.posts < 3 ? `Add ${3 - c.posts} more for a fair score.` : c.posts > 10 ? 'Only the first 10 get scored.' : 'Ready to score.'
 
   function fail(e: Err) { onResult(null); setErr(e) }
@@ -49,7 +51,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
   }
   function run(text: string, handle = '') {
     const split = splitInput(text)
-    if (split.nOther && !split.segs.length) return fail(split.otherError)
+    if (split.notices.length && !split.segs.length) { onResult(null); setErr(null); box.current?.focus(); return } // the notice under the box already says why
     if (!split.nLinks) return finish(split.clean, split.otherNote, handle)
     const first = split.segs.filter((s: any) => s.url)[0]
     handle = handle || first.url.split('/')[3]
@@ -89,6 +91,15 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
               <button type="button" onClick={() => run(value)} disabled={busy} className="btn btn-solid w-full min-w-[13.5rem] sm:w-auto">{busy ? 'Reading your posts…' : 'Score my posts'}</button>
               <button type="button" onClick={example} className="btn flex-1 sm:flex-none">{turn.current ? 'See another example' : 'See an example'}</button>
               <button type="button" onClick={clear} className="link px-2 text-[0.9375rem] underline">Clear</button>
+            </div>
+            {/* Links that cannot be scored: named as soon as they are pasted. Icons: lucide. */}
+            <div role="status" className="grid gap-3 empty:hidden mt-4">
+              {notices.map((n) => (
+                <div key={n.title} className="bg-surface grid grid-cols-[2.75rem_1fr] items-start gap-4 rounded-[var(--radius-ctl)] p-4">
+                  <span aria-hidden className="border-line bg-bg grid size-11 place-items-center rounded-[var(--radius-ctl)] border">{n.kind === 'blocked' ? <Ban className="size-5" /> : <Link2Off className="size-5" />}</span>
+                  <div><h3 className="font-medium">{n.title}</h3><p className="text-fg-muted mt-1 text-sm">{n.body}</p></div>
+                </div>
+              ))}
             </div>
             {err && (
               <div role="alert" className="bg-surface mt-4 rounded-[var(--radius-ctl)] p-4">
