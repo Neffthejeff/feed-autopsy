@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { score } from '@/lib/score'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
-import { mailHref, useReveal, type Result } from '@/lib/site'
+import { fixHref, mailHref, useReveal, type Result } from '@/lib/site'
 import { Opener } from './Opener'
 import { Marked, clip } from './Marked'
 import { ScoreCard, saveCard } from './ScoreCard'
@@ -129,6 +129,24 @@ function Workbench({ r }: { r: Result }) {
   )
 }
 
+/* Opt-in free fix. A mailto link only: the visitor's own mail app sends it, the site stores and sends nothing. */
+function FreeFix({ r, post }: { r: Result; post: any }) {
+  const no = post.idx + 1, pts = Math.round(post.composite)
+  return (
+    <aside aria-labelledby="freefix-h" className="border-field mt-10 grid gap-6 rounded-[var(--radius-card)] border border-dashed p-6 md:mt-14 md:grid-cols-12 md:items-center md:gap-12 md:p-8">
+      <div className="md:col-span-7">
+        <h2 id="freefix-h" className="text-[clamp(1.75rem,3vw,2.25rem)]">Want a free fix?</h2>
+        <p className="text-fg-muted mt-3 max-w-[48ch]">Neff will remake your weakest post as a short video or carousel, free. Send it to him and he will reply within 2 days.</p>
+        <p className="text-fg-muted mt-3 font-mono text-sm">{r.n === 1 ? 'Your post scored ' + pts + '/100.' : 'Post ' + no + ' is your weakest, at ' + pts + '/100.'} The email includes it.</p>
+      </div>
+      <div className="md:col-span-5">
+        <a href={fixHref(r.total, { no, score: pts, text: post.text })} className="btn w-full sm:w-auto">Email Neff the fix request</a>
+        <p className="text-fg-muted mt-3 max-w-[40ch] text-sm leading-[1.4]">Your posts are never stored on this site. This opens your own email app, so you choose what to send.</p>
+      </div>
+    </aside>
+  )
+}
+
 export function Results({ r, focus }: { r: Result; focus: boolean }) {
   const h = useRef<HTMLHeadingElement>(null)
   const top = useRef<HTMLDivElement>(null)
@@ -143,6 +161,8 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
   const worst = sorted[0]
   let best = sorted[sorted.length - 1]
   if (r.n < 2 || best.composite < 55) best = null
+  /* For the free fix: the lowest-scoring post that is not a joke (jokes are never rewritten), else the lowest overall. Same post the "Lost the most" tag marks. */
+  const weakest = sorted.find((p: any) => !p.playful) || worst
   const here = /^https?:/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.host) ? ' ' + location.origin + location.pathname : ''
   const postHref = 'https://x.com/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free (by @neffthejeff):' + here)
   /* Other platforms: Threads takes the words, LinkedIn and Facebook only take the page address. */
@@ -187,6 +207,7 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
       <section className={wrap + ' pt-24 md:pt-36'}>
         <Opener title="Where the points went">{r.n === 1 ? 'This is your post.' : 'These are your posts.'} The highlighted words are the ones that cost you.</Opener>
         <div className="mt-10 grid gap-5 md:mt-14">{r.posts.map((p: any) => <Shot key={p.idx} p={p} r={r} best={best} worst={worst} />)}</div>
+        <FreeFix r={r} post={weakest} />
       </section>
 
       <section aria-labelledby="fix-h" className="on-dark bg-ink text-on-ink mx-2 mt-24 rounded-[var(--radius-panel)] py-14 md:mx-3 md:mt-36 md:py-24">
