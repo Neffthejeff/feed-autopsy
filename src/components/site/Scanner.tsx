@@ -75,7 +75,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
         Works for X, LinkedIn, Threads and Facebook. Paste the words, or just the links for X posts.
       </Opener>
       <Frame className="mt-10 rounded-[var(--radius-card)] bg-transparent p-0 md:mt-14">
-        <FramePanel className="border-line bg-bg grid rounded-[var(--radius-card)] border p-0 shadow-none before:hidden md:grid-cols-[1fr_17rem]">
+        <FramePanel className="border-line bg-bg grid grid-cols-1 rounded-[var(--radius-card)] border p-0 shadow-none before:hidden md:grid-cols-[minmax(0,1fr)_17rem]">
           <div className="p-5 md:p-7">
             <Label htmlFor="posts" className="text-base font-medium">Paste 3 or more posts</Label>
             <p id="posts-hint" className="text-fg-muted mt-1 text-sm">Up to 10. More posts give a fairer score. Paste one post at a time and a --- line goes between them for you. Typing them in? Leave a blank line between posts. X links work too, one per line.</p>

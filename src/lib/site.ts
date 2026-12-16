@@ -4,7 +4,7 @@ import { score, EXAMPLE } from '@/lib/score'
 /* public files, resolved against the build's base path */
 /* Enquiries go to Neff's email, with the score already written in. His X profile stays linked in the menu and footer. */
 export const MAIL = 'jeffreynwaokolo@gmail.com'
-export const mailHref = (total?: number) => 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Feed Autopsy enquiry') + '&body=' + encodeURIComponent((total == null ? 'Hi Neff. I found your Feed Autopsy tool.' : `Hi Neff. My Feed Autopsy score is ${total}/100.`) + ' I would like to start the free trial plan.\n\nMy X handle: \nWhat I am building: ')
+export const mailHref = (total?: number) => 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Feed Autopsy enquiry') + '&body=' + encodeURIComponent((total == null ? 'Hi Neff. I found your Feed Autopsy tool.' : `Hi Neff. My Feed Autopsy score is ${total}/100.`) + " I would like to talk about content for what I'm building.\n\nMy X handle: \nWhat I am building: ")
 /* Free fix request: opens the visitor's own mail app. The site sends nothing. The post is trimmed so the whole link stays under about 1,800 characters, which every mail app opens. */
 export const FIX_MAX = 1800
 export const fixHref = (total: number, post: { no: number; score: number; text: string }, max = FIX_MAX) => {

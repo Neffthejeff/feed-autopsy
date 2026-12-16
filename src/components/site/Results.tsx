@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { score } from '@/lib/score'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
-import { fixHref, mailHref, useReveal, type Result } from '@/lib/site'
+import { fixHref, useReveal, type Result } from '@/lib/site'
 import { Opener } from './Opener'
 import { Marked, clip } from './Marked'
 import { ScoreCard, saveCard } from './ScoreCard'
@@ -61,7 +61,7 @@ function Workbench({ r }: { r: Result }) {
     <section aria-labelledby="work-h" className="bg-surface mx-2 mt-24 rounded-[var(--radius-panel)] py-14 md:mx-3 md:mt-36 md:py-24">
       <div className="mx-auto max-w-[80rem] px-5 md:px-12">
         <Opener id="work-h" title={r.n === 1 ? 'Now fix it yourself' : 'Now fix post ' + r.work.postNo + ' yourself'}>Edit it here. The marks on the right update as you type. Nothing leaves your browser.</Opener>
-        <div className="mt-10 grid items-start gap-5 md:mt-14 md:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 items-start gap-5 md:mt-14 md:grid-cols-12">
           <div className="bg-bg border-line rounded-[var(--radius-card)] border p-4 md:col-span-8 md:p-6">
             <label htmlFor="work-box" className="font-mono text-sm font-medium">Your post</label>
             <Textarea id="work-box" value={text} onChange={(e) => setText(e.target.value)} rows={8} spellCheck className="border-field mt-3 min-h-[14rem] resize-y rounded-[var(--radius-ctl)] p-4 text-lg leading-[1.55] md:text-lg" />
@@ -133,7 +133,7 @@ function Workbench({ r }: { r: Result }) {
 function FreeFix({ r, post }: { r: Result; post: any }) {
   const no = post.idx + 1, pts = Math.round(post.composite)
   return (
-    <aside aria-labelledby="freefix-h" className="border-field mt-10 grid gap-6 rounded-[var(--radius-card)] border border-dashed p-6 md:mt-14 md:grid-cols-12 md:items-center md:gap-12 md:p-8">
+    <aside id="freefix" aria-labelledby="freefix-h" className="border-field scroll-mt-6 mt-10 grid gap-6 rounded-[var(--radius-card)] border border-dashed p-6 md:mt-14 md:grid-cols-12 md:items-center md:gap-12 md:p-8">
       <div className="md:col-span-7">
         <h2 id="freefix-h" className="text-[clamp(1.75rem,3vw,2.25rem)]">Want a free fix?</h2>
         <p className="text-fg-muted mt-3 max-w-[48ch]">Neff will remake your weakest post as a short video or carousel, free. Send it to him and he will reply within 2 days.</p>
@@ -197,8 +197,8 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
               . Save the card first to attach it.
             </p>
             <p className="text-fg-muted mt-4 max-w-[44ch] text-[0.9375rem]">
-              Rather have it done for you? Neff makes videos, carousels and posts for founders, starting with a free trial plan.{' '}
-              <a href={mailHref(r.total)} className="text-fg hover:text-accent font-medium underline underline-offset-4">Email him your score</a>
+              Rather have it made for you? Neff makes videos, carousels and posts for founders, starting with a free fix of your weakest post.{' '}
+              <a href="#freefix" className="text-fg hover:text-accent font-medium underline underline-offset-4">See the free fix</a>
             </p>
           </div>
         </div>
