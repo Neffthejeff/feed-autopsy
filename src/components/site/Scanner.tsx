@@ -3,6 +3,7 @@ import { Ban, Link2Off } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Frame, FramePanel } from '@/components/ui/frame'
+import { count as tally } from '@/lib/count'
 import { score, parsePosts, splitInput, resolveLinks, EXAMPLES } from '@/lib/score'
 import type { Result } from '@/lib/site'
 import { Opener } from './Opener'
@@ -47,6 +48,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
     r.note = [linkNote, r.note].filter(Boolean).join(' ')
     r.handle = handle || ''
     setErr(null)
+    tally(isExample.current ? 'example' : 'scored'); isExample.current = false
     onResult(r, true)
   }
   function run(text: string, handle = '') {
@@ -63,8 +65,9 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
     })
   }
   const turn = useRef(0)
+  const isExample = useRef(false)
   /* Each press shows the next made-up feed, so the examples cover every score band. */
-  function example() { const e = EXAMPLES[turn.current++ % EXAMPLES.length]; setValue(e.text); run(e.text, e.handle) }
+  function example() { const e = EXAMPLES[turn.current++ % EXAMPLES.length]; setValue(e.text); isExample.current = true; run(e.text, e.handle) }
   function clear() { setValue(''); setErr(null); onResult(null); box.current?.focus() }
   useImperativeHandle(ref, () => ({ example, focus: () => { box.current?.focus(); box.current?.select() } }))
 
@@ -115,7 +118,7 @@ export const Scanner = forwardRef<ScannerHandle, { onResult: (r: Result | null, 
               ))}
             </dl>
             <p id="scan-state" aria-live="polite" className="mt-auto text-sm font-medium">{state}</p>
-            <p id="scan-private" className="text-fg-muted text-sm leading-[1.4]">If you paste X links, your browser asks X for the text of those posts. Nothing else is sent.</p>
+            <p id="scan-private" className="text-fg-muted text-sm leading-[1.4]">If you paste X links, your browser asks X for the text of those posts. Your posts are never sent anywhere else. The site only counts visits and button presses, with no cookies.</p>
           </div>
         </FramePanel>
       </Frame>

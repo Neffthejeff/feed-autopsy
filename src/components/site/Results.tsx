@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { score } from '@/lib/score'
+import { count } from '@/lib/count'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { fixHref, useReveal, type Result } from '@/lib/site'
 import { Opener } from './Opener'
@@ -140,7 +141,7 @@ function FreeFix({ r, post }: { r: Result; post: any }) {
         <p className="text-fg-muted mt-3 font-mono text-sm">{r.n === 1 ? 'Your post scored ' + pts + '/100.' : 'Post ' + no + ' is your weakest, at ' + pts + '/100.'} The email includes it.</p>
       </div>
       <div className="md:col-span-5">
-        <a href={fixHref(r.total, { no, score: pts, text: post.text })} className="btn w-full sm:w-auto">Email Neff the fix request</a>
+        <a href={fixHref(r.total, { no, score: pts, text: post.text })} onClick={() => count('free-fix')} className="btn w-full sm:w-auto">Email Neff the fix request</a>
         <p className="text-fg-muted mt-3 max-w-[40ch] text-sm leading-[1.4]">Your posts are never stored on this site. This opens your own email app, so you choose what to send.</p>
       </div>
     </aside>
@@ -165,15 +166,15 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
   /* For the free fix: the lowest-scoring post that is not a joke (jokes are never rewritten), else the lowest overall. Same post the "Lost the most" tag marks. */
   const weakest = sorted.find((p: any) => !p.playful) || worst
   const here = /^https?:/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.host) ? ' ' + location.origin + location.pathname : ''
-  const postHref = 'https://x.com/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free (by @neffthejeff):' + here)
+  const postHref = 'https://x.com/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free (by @neffthejeff):' + (here && here + '?from=x'))
   /* Other platforms: Threads takes the words, LinkedIn and Facebook only take the page address. */
   const page = here.trim() || 'https://feed-autopsy.vercel.app/'
-  const scoreText = 'My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free: ' + page
-  const copyScore = () => navigator.clipboard?.writeText(scoreText).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) }, () => {})
+  const scoreText = (from: string) => 'My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free: ' + page + '?from=' + from
+  const copyScore = () => { count('copy-score'); navigator.clipboard?.writeText(scoreText('copy')).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) }, () => {}) }
   const others: [string, string][] = [
-    ['Threads', 'https://www.threads.net/intent/post?text=' + encodeURIComponent(scoreText)],
-    ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(page)],
-    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(page)],
+    ['Threads', 'https://www.threads.net/intent/post?text=' + encodeURIComponent(scoreText('threads'))],
+    ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(page + '?from=linkedin')],
+    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(page + '?from=facebook')],
   ]
   const wrap = 'mx-auto max-w-[80rem] px-5 md:px-12'
 
@@ -189,14 +190,14 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
             <p className="text-fg-muted mt-5 max-w-[36ch] text-xl leading-[1.45]">{r.verdict.body}</p>
             {r.note && <p className="text-fg-muted mt-4 max-w-[52ch] text-sm">{r.note}</p>}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href={postHref} target="_blank" rel="noopener" className="btn btn-solid">Post my score on X</a>
-              <button type="button" disabled={saving === 'Saving…'} className="btn min-w-[11rem]" onClick={() => { setSaving('Saving…'); saveCard(r, () => { setSaving('Saved'); setTimeout(() => setSaving('Save the card'), 1600) }) }}>{saving}</button>
+              <a href={postHref} target="_blank" rel="noopener" onClick={() => count('share-x')} className="btn btn-solid">Post my score on X</a>
+              <button type="button" disabled={saving === 'Saving…'} className="btn min-w-[11rem]" onClick={() => { count('save-card'); setSaving('Saving…'); saveCard(r, () => { setSaving('Saved'); setTimeout(() => setSaving('Save the card'), 1600) }) }}>{saving}</button>
               <button type="button" className="btn min-w-[11rem]" onClick={copyScore}>{copied ? 'Copied' : 'Copy my score'}</button>
             </div>
             <p className="text-fg-muted mt-4 text-[0.9375rem]">
               Or share it on{' '}
               {others.map(([name, href], n) => (
-                <span key={name}>{n === 0 ? '' : n === others.length - 1 ? ' or ' : ', '}<a href={href} target="_blank" rel="noopener" className="text-fg hover:text-accent inline-block py-3 font-medium underline underline-offset-4">{name}</a></span>
+                <span key={name}>{n === 0 ? '' : n === others.length - 1 ? ' or ' : ', '}<a href={href} target="_blank" rel="noopener" onClick={() => count('share-' + name.toLowerCase())} className="text-fg hover:text-accent inline-block py-3 font-medium underline underline-offset-4">{name}</a></span>
               ))}
               . LinkedIn and Facebook only take the link, so copy your score and paste it in. Save the card to attach it.
             </p>
