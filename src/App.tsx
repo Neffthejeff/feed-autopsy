@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import { score } from '@/lib/score'
 import type { Result } from '@/lib/site'
 import { Hero } from '@/components/site/Hero'
@@ -49,6 +50,7 @@ export default function App() {
         )}
       </main>
       <Footer />
+      <Analytics />
     </>
   )
 }
