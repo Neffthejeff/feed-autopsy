@@ -20,7 +20,7 @@ export function ScoreCard({ r, className = '' }: { r: Result; className?: string
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-3 font-mono text-xs font-medium">
           <span className="font-sig text-lg leading-none">neff.</span>
-          <span>Score yours, free</span>
+          <span>feed-autopsy.vercel.app</span>
         </div>
       </div>
     </div>
@@ -60,6 +60,7 @@ export function saveCard(r: Result, done: () => void) {
     x.fillStyle = onInkMuted; x.font = `500 22px ${mono}`
     x.fillText(r.verdict.stageName + '. Stage ' + r.verdict.stage + ' of 4.', 640, y + 110)
     x.fillStyle = onInk; x.fillText('Score yours, free. By @neffthejeff', 640, 500)
+    x.font = `500 26px ${mono}`; x.fillText('feed-autopsy.vercel.app', 640, 544)
     c.toBlob((blob) => {
       if (!blob) return done()
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'feed-autopsy-' + r.total + '.png'

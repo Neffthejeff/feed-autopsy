@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Feed Autopsy</title>
+    <title>Feed Autopsy: score your posts out of 100, free</title>
+    <link rel="canonical" href="https://feed-autopsy.vercel.app/" />
     <meta name="description" content="Paste 3 or more of your posts from X, LinkedIn, Threads or Facebook. Get a score out of 100, the words that cost you points, and a place to fix your weakest post." />
     <meta name="theme-color" content="#ffffff" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Feed Autopsy" />
+    <meta property="og:title" content="Feed Autopsy: score your posts out of 100, free" />
     <meta property="og:description" content="Paste 3 or more of your posts from X, LinkedIn, Threads or Facebook. Get a score out of 100 and the words that cost you points. Free, no login." />
     <meta property="og:image" content="https://feed-autopsy.vercel.app/share.jpg" />
     <meta property="og:url" content="https://feed-autopsy.vercel.app/" />
@@ -16,7 +17,14 @@
     <link rel="preload" href="/fonts/Gambetta-Light.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Plain words for search engines and link previews. The app replaces this as soon as it loads. -->
+      <main style="max-width:40rem;margin:0 auto;padding:6rem 1.25rem;font-family:Georgia,serif;color:#141414">
+        <h1 style="font-size:2.5rem;font-weight:300;line-height:1.05;margin:0">Feed Autopsy. Your feed is broken.</h1>
+        <p style="font-size:1.125rem;line-height:1.5;margin:1.5rem 0 0">Paste three or more of your posts from X, LinkedIn, Threads or Facebook. Get a score out of 100, the exact words that cost you points, and a place to fix your weakest post. Free, no login, and nothing you paste is stored.</p>
+        <p style="font-size:1.125rem;line-height:1.5;margin:1rem 0 0">Feed Autopsy is a free tool for founders, made by Neff, who makes videos, carousels and posts for founders.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

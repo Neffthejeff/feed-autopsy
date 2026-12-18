@@ -10,7 +10,7 @@ export const FIX_MAX = 1800
 export const fixHref = (total: number, post: { no: number; score: number; text: string }, max = FIX_MAX) => {
   const subject = encodeURIComponent(`Free fix request: Feed Autopsy ${total}/100`)
   const build = (text: string) => 'mailto:' + MAIL + '?subject=' + subject + '&body=' + encodeURIComponent(
-    `Hi Neff. I would like the free fix for my weakest post.\n\nMy Feed Autopsy score: ${total}/100\n\nMy weakest post (post ${post.no}, scored ${post.score}/100):\n${text}\n\nMy X handle: \n\nSent from feed-autopsy.vercel.app`)
+    `Hi Neff. I would like the free fix for my weakest post.\n\nMy Feed Autopsy score: ${total}/100\n\nMy weakest post (post ${post.no}, scored ${post.score}/100):\n${text}\n\nMy X handle: \nWhat I am building: \nIs a launch coming? \n\nSent from feed-autopsy.vercel.app`)
   const full = post.text.trim()
   if (build(full).length <= max) return build(full)
   /* cut by whole characters (an emoji split in half would break the link), at the last space, then add "..." */

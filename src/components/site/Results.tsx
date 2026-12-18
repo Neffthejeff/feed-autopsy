@@ -151,6 +151,7 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
   const h = useRef<HTMLHeadingElement>(null)
   const top = useRef<HTMLDivElement>(null)
   const [saving, setSaving] = useState('Save the card')
+  const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (!focus) return
     top.current?.scrollIntoView()
@@ -167,8 +168,10 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
   const postHref = 'https://x.com/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free (by @neffthejeff):' + here)
   /* Other platforms: Threads takes the words, LinkedIn and Facebook only take the page address. */
   const page = here.trim() || 'https://feed-autopsy.vercel.app/'
+  const scoreText = 'My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free: ' + page
+  const copyScore = () => navigator.clipboard?.writeText(scoreText).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) }, () => {})
   const others: [string, string][] = [
-    ['Threads', 'https://www.threads.net/intent/post?text=' + encodeURIComponent('My Feed Autopsy score: ' + r.total + '/100. "' + r.verdict.card + '"\n\nScore yours, free: ' + page)],
+    ['Threads', 'https://www.threads.net/intent/post?text=' + encodeURIComponent(scoreText)],
     ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(page)],
     ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(page)],
   ]
@@ -185,16 +188,17 @@ export function Results({ r, focus }: { r: Result; focus: boolean }) {
             <h2 id="score-h" ref={h} tabIndex={-1} className="mt-4 text-[clamp(2.5rem,5.2vw,4.5rem)] outline-none">{r.verdict.title}</h2>
             <p className="text-fg-muted mt-5 max-w-[36ch] text-xl leading-[1.45]">{r.verdict.body}</p>
             {r.note && <p className="text-fg-muted mt-4 max-w-[52ch] text-sm">{r.note}</p>}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a href={postHref} target="_blank" rel="noopener" className="btn btn-solid">Post my score on X</a>
               <button type="button" disabled={saving === 'Saving…'} className="btn min-w-[11rem]" onClick={() => { setSaving('Saving…'); saveCard(r, () => { setSaving('Saved'); setTimeout(() => setSaving('Save the card'), 1600) }) }}>{saving}</button>
+              <button type="button" className="btn min-w-[11rem]" onClick={copyScore}>{copied ? 'Copied' : 'Copy my score'}</button>
             </div>
             <p className="text-fg-muted mt-4 text-[0.9375rem]">
               Or share it on{' '}
               {others.map(([name, href], n) => (
                 <span key={name}>{n === 0 ? '' : n === others.length - 1 ? ' or ' : ', '}<a href={href} target="_blank" rel="noopener" className="text-fg hover:text-accent inline-block py-3 font-medium underline underline-offset-4">{name}</a></span>
               ))}
-              . Save the card first to attach it.
+              . LinkedIn and Facebook only take the link, so copy your score and paste it in. Save the card to attach it.
             </p>
             <p className="text-fg-muted mt-4 max-w-[44ch] text-[0.9375rem]">
               Rather have it made for you? Neff makes videos, carousels and posts for founders, starting with a free fix of your weakest post.{' '}
